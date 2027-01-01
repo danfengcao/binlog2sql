@@ -243,17 +243,16 @@ def generate_sql_pattern(binlog_event, row=None, flashback=False, no_pk=False):
 
 def reversed_lines(fin):
     """Generate the lines of file in reverse order."""
-    part = ''
+    part = b''
     for block in reversed_blocks(fin):
-        if PY3PLUS:
-            block = block.decode("utf-8")
-        for c in reversed(block):
-            if c == '\n' and part:
-                yield part[::-1]
-                part = ''
-            part += c
+        lines = (block + part).splitlines(True)
+        if not lines:
+            continue
+        part = lines[0]
+        for line in reversed(lines[1:]):
+            yield line.decode("utf-8") if PY3PLUS else line
     if part:
-        yield part[::-1]
+        yield part.decode("utf-8") if PY3PLUS else part
 
 
 def reversed_blocks(fin, block_size=4096):
